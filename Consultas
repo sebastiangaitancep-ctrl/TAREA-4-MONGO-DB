@@ -1,8 +1,109 @@
-{
-  ciudad_municipio: { $gte: 10000, $lt: 15000 },
-  edad: { $gte: 30, $lt: 35 },
-  fecha_de_notificaci_n: "2020-08-21 00:00:00",
+
+//// se inserto un nuevo paciente positivo 
+db.casos_covid.insertOne({
+  id_de_caso: 1234567,
+  fecha_reporte_web: ISODate("2020-01-01T00:00:00Z"),
+  fecha_de_notificaci_n: ISODate("2020-01-01T00:00:00Z"),
+  departamento: 11,
+  departamento_nom: "BOGOTA D.C.",
+  ciudad_municipio: 11001,
+  ciudad_municipio_nom: "BOGOTA",
+  edad: 35,
+  unidad_medida: 1,         // 1 = años
+  sexo: "M",
   fuente_tipo_contagio: "Comunitaria",
-  departamento_nom: "VALLE"
+  ubicacion: "Casa",
+  estado: "Leve",
+  pais_viajo_1_cod: null,
+  pais_viajo_1_nom: null,
+  recuperado: "Recuperado",
+  fecha_inicio_sintomas: ISODate("2020-01-02T00:00:00Z"),
+  fecha_muerte: null,
+  fecha_diagnostico: ISODate("2020-01-03T00:00:00Z"),
+  fecha_recuperado: ISODate("2020-01-15T00:00:00Z"),
+  tipo_recuperacion: "Tiempo",
+  per_etn_: 6,
+  nom_grupo_: null
+});
+
+
+/////se actuliza un usuario
+
+db.casos_covid.updateOne(
+  { id_de_caso: 1556979 },   // Filtro: a quién voy a actualizar
+  {
+    $set: {
+      estado: "Grave",
+      ubicacion: "Hospital",
+      fecha_diagnostico: ISODate("2020-12-23T00:00:00Z")
+    }
+  }
+);
+
+
+////borrar un caso
+
+db.casos_covid.deleteOne(
+  { id_de_caso: 1556979 }
+);
+
+/////consultas con filtro
+//// edad de entre 30 y 35 años, que esten el departamento del valley de sexo femenino
+{
+  edad: { $gte: 30, $lt: 35 },
+  departamento_nom: "VALLE",
+  sexo: "F"
 }
-///
+
+////Se selecciono un municipio
+db.casos_covid.find(
+  { ciudad_municipio_nom: "CALI" }
+);
+
+
+/// se consulto los casos leves que esten en cali
+
+db.casos_covid.find({
+  ciudad_municipio_nom: "CALI",
+  estado: "Leve"
+});
+db.casos_covid.find({
+  estado: { $ne: "Fallecido" }
+});
+
+///se contarion los casos por cuidudad
+
+db.casos_covid.aggregate([
+  {
+    $group: {
+      _id: "$ciudad_municipio_nom", 
+      total_casos: { $sum: 1 }      
+    }
+  },
+  {
+    $sort: { total_casos: -1 }      
+  }
+]);
+
+
+///Se hace el promedio de la edad
+
+db.casos_covid.aggregate([
+  {
+    $group: {
+      _id: null,                    
+      edad_promedio: { $avg: "$edad" }
+    }
+  }
+]);
+
+///se suman las edaddes
+
+db.casos_covid.aggregate([
+  {
+    $group: {
+      _id: null,
+      suma_edades: { $sum: "$edad" }
+    }
+  }
+]);
